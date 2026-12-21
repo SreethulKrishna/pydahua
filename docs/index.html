@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>pydahua — Python library for Dahua biometric & access control devices</title>
+  <meta name="description" content="pydahua is a Python 3.10+ library for Dahua biometric and access control devices: attendance logs, users, access cards, and device configuration with HTTP Digest authentication.">
+  <meta name="keywords" content="pydahua, Dahua, Dahua API, Dahua biometric, access control, attendance API, face recognition, Python library, HRMS integration, LGPL">
+  <meta name="author" content="Sreethul Krishna">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://sreethulkrishna.github.io/pydahua/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="pydahua — Python library for Dahua biometric & access control devices">
+  <meta property="og:description" content="Integrate Dahua biometric devices from Python: attendance logs, user and card management, and device configuration with structured responses.">
+  <meta property="og:url" content="https://sreethulkrishna.github.io/pydahua/">
+  <meta property="og:site_name" content="pydahua">
+
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="pydahua — Python library for Dahua biometric & access control devices">
+  <meta name="twitter:description" content="Python library for Dahua biometric and access control devices: attendance logs, users, cards, and configuration.">
+
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "pydahua",
+    "description": "Python library for Dahua biometric and access control devices: attendance logs, users, access cards, and device configuration.",
+    "license": "https://github.com/SreethulKrishna/pydahua/blob/master/LICENSE",
+    "codeRepository": "https://github.com/SreethulKrishna/pydahua",
+    "programmingLanguage": "Python",
+    "runtimePlatform": "Python 3.10+",
+    "url": "https://sreethulkrishna.github.io/pydahua/",
+    "author": {
+      "@type": "Person",
+      "name": "Sreethul Krishna",
+      "url": "https://sreethulkrishna.github.io/"
+    }
+  }
+  </script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      line-height: 1.6;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: auto;
+      padding: 40px 20px;
+    }
+
+    /* ── Hero ── */
+    .hero {
+      text-align: center;
+      padding: 80px 20px;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(59, 130, 246, 0.15);
+      color: #60a5fa;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 14px;
+      margin-bottom: 20px;
+      border: 1px solid rgba(96, 165, 250, 0.3);
+    }
+
+    h1 {
+      font-size: 56px;
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+
+    .highlight {
+      color: #3b82f6;
+    }
+
+    .subtitle {
+      max-width: 850px;
+      margin: auto;
+      font-size: 20px;
+      color: #cbd5e1;
+    }
+
+    .buttons {
+      margin-top: 40px;
+      display: flex;
+      gap: 20px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      text-decoration: none;
+      padding: 14px 28px;
+      border-radius: 12px;
+      font-weight: bold;
+      transition: 0.3s ease;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+    }
+
+    .btn-secondary {
+      border: 1px solid #334155;
+      color: #e2e8f0;
+      background: #111827;
+    }
+
+    .btn-secondary:hover {
+      background: #1e293b;
+    }
+
+    /* ── Sections ── */
+    .section {
+      margin-top: 80px;
+    }
+
+    .section h2 {
+      font-size: 36px;
+      margin-bottom: 20px;
+      text-align: center;
+    }
+
+    /* ── Cards ── */
+    .cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 24px;
+      margin-top: 40px;
+    }
+
+    .card {
+      background: #111827;
+      padding: 28px;
+      border-radius: 20px;
+      border: 1px solid #1e293b;
+      transition: 0.3s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-5px);
+      border-color: #3b82f6;
+    }
+
+    .card h3 {
+      margin-bottom: 12px;
+      color: #60a5fa;
+    }
+
+    .card p {
+      color: #cbd5e1;
+    }
+
+    /* ── Install / Code ── */
+    .install-box {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      overflow: hidden;
+      margin-top: 30px;
+    }
+
+    .install-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background: #0f172a;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .install-label {
+      font-size: 13px;
+      color: #64748b;
+      font-family: monospace;
+    }
+
+    .copy-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 4px 12px;
+      font-size: 12px;
+      color: #94a3b8;
+      cursor: pointer;
+      transition: 0.2s ease;
+    }
+
+    .copy-btn:hover {
+      background: #1e293b;
+      color: #e2e8f0;
+    }
+
+    .copy-btn.copied {
+      color: #34d399;
+      border-color: #064e3b;
+      background: #022c22;
+    }
+
+    pre {
+      padding: 24px;
+      overflow-x: auto;
+      font-family: monospace;
+      font-size: 15px;
+      line-height: 1.75;
+    }
+
+    code { font-family: monospace; }
+
+    .kw  { color: #a78bfa; }
+    .fn  { color: #60a5fa; }
+    .st  { color: #34d399; }
+    .cm  { color: #475569; font-style: italic; }
+    .num { color: #fbbf24; }
+
+    .install-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 20px;
+      margin-top: 30px;
+    }
+
+    .install-sub-label {
+      font-size: 13px;
+      color: #64748b;
+      margin-bottom: 10px;
+    }
+
+    /* ── Links ── */
+    .link-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 16px;
+      margin-top: 40px;
+    }
+
+    .link-card {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 20px;
+      border-radius: 16px;
+      background: #111827;
+      border: 1px solid #1e293b;
+      color: #f8fafc;
+      text-decoration: none;
+      transition: 0.3s ease;
+    }
+
+    .link-card:hover {
+      transform: translateY(-3px);
+      border-color: #3b82f6;
+    }
+
+    .link-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: #1e293b;
+      border: 1px solid #334155;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .link-body { flex: 1; }
+    .link-name { font-size: 14px; font-weight: bold; display: block; color: #e2e8f0; }
+    .link-desc { font-size: 12px; color: #64748b; display: block; margin-top: 2px; }
+    .link-arrow { font-size: 16px; color: #334155; }
+
+    /* ── Footer ── */
+    .footer {
+      text-align: center;
+      margin-top: 100px;
+      padding: 30px;
+      color: #94a3b8;
+      border-top: 1px solid #1e293b;
+    }
+
+    .footer code {
+      color: #60a5fa;
+      background: #111827;
+      border: 1px solid #1e293b;
+      padding: 1px 6px;
+      border-radius: 4px;
+    }
+
+    @media (max-width: 768px) {
+      h1 { font-size: 40px; }
+      .subtitle { font-size: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <!-- Hero -->
+    <section class="hero">
+      <div class="badge">Open Source Python Library</div>
+      <h1>pydahua <span class="highlight">Dahua Biometric Python Library</span></h1>
+      <p class="subtitle">
+        Python library for <strong>Dahua</strong> biometric and access control devices —
+        fetch attendance logs, manage users and access cards, and configure devices
+        with clean methods and structured responses.
+      </p>
+      <div class="buttons">
+        <a href="https://github.com/SreethulKrishna/pydahua" class="btn btn-primary">GitHub Repository</a>
+        <a href="https://pypi.org/project/pydahua/" class="btn btn-secondary">PyPI Package</a>
+        <a href="https://sreethulkrishna.github.io/" class="btn btn-secondary">Author Portfolio</a>
+      </div>
+    </section>
+
+    <!-- Features -->
+    <section class="section">
+      <h2>Features</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>Attendance Logs</h3>
+          <p>Fetch attendance logs and get them as clean, structured Python lists.</p>
+        </div>
+        <div class="card">
+          <h3>User Management</h3>
+          <p>Add, delete and fetch users on the device.</p>
+        </div>
+        <div class="card">
+          <h3>Access Cards</h3>
+          <p>Enroll access cards and track card records.</p>
+        </div>
+        <div class="card">
+          <h3>Device Configuration</h3>
+          <p>Network, system, language, time and localization settings, plus reboot and shutdown.</p>
+        </div>
+        <div class="card">
+          <h3>HTTP Digest Auth</h3>
+          <p>Digest authentication handled internally, with input validation before each request.</p>
+        </div>
+        <div class="card">
+          <h3>Structured Responses</h3>
+          <p>Raw key-value responses are converted into Python dictionaries.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Use cases -->
+    <section class="section">
+      <h2>Common Use Cases</h2>
+      <div class="cards">
+        <div class="card">
+          <h3>HRMS Attendance Sync</h3>
+          <p>Sync biometric attendance with HRMS and employee management systems.</p>
+        </div>
+        <div class="card">
+          <h3>Access Control</h3>
+          <p>Manage access control users and cards.</p>
+        </div>
+        <div class="card">
+          <h3>Log Processing</h3>
+          <p>Process large volumes of attendance logs.</p>
+        </div>
+        <div class="card">
+          <h3>Device Automation</h3>
+          <p>Automate device configuration across sites.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Installation -->
+    <section class="section">
+      <h2>Installation</h2>
+      <div class="install-grid">
+        <div>
+          <p class="install-sub-label">PyPI (recommended)</p>
+          <div class="install-box">
+            <div class="install-header">
+              <span class="install-label">shell</span>
+              <button class="copy-btn" onclick="copyCode(this, 'pip install pydahua')">copy</button>
+            </div>
+            <pre><code><span class="cm">$</span> pip install pydahua</code></pre>
+          </div>
+        </div>
+        <div>
+          <p class="install-sub-label">From source</p>
+          <div class="install-box">
+            <div class="install-header">
+              <span class="install-label">shell</span>
+              <button class="copy-btn" onclick="copyCode(this, 'git clone https://github.com/SreethulKrishna/pydahua.git\ncd pydahua\npip install .')">copy</button>
+            </div>
+            <pre><code><span class="cm">$</span> git clone https://github.com/SreethulKrishna/pydahua.git
+<span class="cm">$</span> cd pydahua
+<span class="cm">$</span> pip install .</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick start -->
+    <section class="section">
+      <h2>Quick Start</h2>
+      <div class="install-box">
+        <div class="install-header">
+          <span class="install-label">python</span>
+          <button class="copy-btn" onclick="copyCode(this, 'from pydahua import DahuaAPI\n\ndahua = DahuaAPI(\n    ip=\"http://192.168.1.100\",\n    username=\"admin\",\n    password=\"password\",\n)\n\n# Fetch system info and attendance logs\nprint(dahua.get_system_info())\nprint(dahua.fetch_attendance_logs())')">copy</button>
+        </div>
+        <pre><code><span class="kw">from</span> pydahua <span class="kw">import</span> <span class="fn">DahuaAPI</span>
+
+dahua = <span class="fn">DahuaAPI</span>(
+    ip=<span class="st">"http://192.168.1.100"</span>,
+    username=<span class="st">"admin"</span>,
+    password=<span class="st">"password"</span>,
+)
+
+<span class="cm"># Fetch system info and attendance logs</span>
+<span class="fn">print</span>(dahua.<span class="fn">get_system_info</span>())
+<span class="fn">print</span>(dahua.<span class="fn">fetch_attendance_logs</span>())</code></pre>
+      </div>
+      <p style="margin-top: 16px; color: #94a3b8; font-size: 14px;">
+        More methods include <code>add_user()</code>, <code>delete_user()</code>, <code>get_user_info_all()</code>, <code>set_system_time()</code> and <code>reboot_device()</code>. See the
+        <a href="https://github.com/SreethulKrishna/pydahua#readme" style="color: #60a5fa;">README on GitHub</a> for examples.
+      </p>
+    </section>
+
+    <!-- Project links -->
+    <section class="section">
+      <h2>Project Links</h2>
+      <div class="link-grid">
+        <a href="https://github.com/SreethulKrishna/pydahua" class="link-card">
+          <div class="link-icon">⌥</div>
+          <div class="link-body">
+            <span class="link-name">GitHub Repository</span>
+            <span class="link-desc">Source code, issues, contributions</span>
+          </div>
+          <span class="link-arrow">→</span>
+        </a>
+        <a href="https://pypi.org/project/pydahua/" class="link-card">
+          <div class="link-icon">⬡</div>
+          <div class="link-body">
+            <span class="link-name">PyPI Package</span>
+            <span class="link-desc">Published releases and pip install</span>
+          </div>
+          <span class="link-arrow">→</span>
+        </a>
+        <a href="https://github.com/SreethulKrishna/pydahua/issues" class="link-card">
+          <div class="link-icon">◎</div>
+          <div class="link-body">
+            <span class="link-name">Issue Tracker</span>
+            <span class="link-desc">Report bugs and request features</span>
+          </div>
+          <span class="link-arrow">→</span>
+        </a>
+        <a href="https://github.com/SreethulKrishna/pydahua/blob/master/LICENSE" class="link-card">
+          <div class="link-icon">§</div>
+          <div class="link-body">
+            <span class="link-name">License (LGPL)</span>
+            <span class="link-desc">Terms of use for the library</span>
+          </div>
+          <span class="link-arrow">→</span>
+        </a>
+        <a href="https://sreethulkrishna.github.io/" class="link-card">
+          <div class="link-icon">★</div>
+          <div class="link-body">
+            <span class="link-name">Author Portfolio</span>
+            <span class="link-desc">More projects by Sreethul Krishna</span>
+          </div>
+          <span class="link-arrow">→</span>
+        </a>
+      </div>
+    </section>
+
+    <footer class="footer">
+      <p>pydahua — Python library for Dahua biometric &amp; access control devices</p>
+      <p style="margin-top: 8px;">
+        Maintained by <a href="https://sreethulkrishna.github.io/" style="color: #60a5fa;">Sreethul Krishna</a>.
+      </p>
+    </footer>
+
+  </div>
+
+  <script>
+    function copyCode(btn, text) {
+      navigator.clipboard.writeText(text).then(() => {
+        btn.classList.add('copied');
+        btn.textContent = 'copied!';
+        setTimeout(() => {
+          btn.classList.remove('copied');
+          btn.textContent = 'copy';
+        }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
